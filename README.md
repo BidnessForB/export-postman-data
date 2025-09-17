@@ -26,37 +26,71 @@ This tool allows you to retrieve all your Postman collections and environments u
 
 ## Usage
 
+### Interactive Shell Script
+
+The easiest way to use this tool is with the interactive shell script:
+
+```
+./run-export.sh
+```
+
+This script will:
+1. Check if you have Node.js installed
+2. Prompt you to set your Postman API key if not already set
+3. Let you choose which export operation to perform
+4. Allow you to specify a custom output directory
+5. Run the appropriate export script
+
+### Using npm Scripts
+
 Run the scripts to download Postman content:
 
 ```
-npm run get-collections     # Download all collections
-npm run get-environments    # Download all environments
-npm run export-all          # Download both collections and environments
-npm run export-consolidated # Export everything to a single JSON file
+npm run get-collections     # Download all collections (to ./postman-export/collections)
+npm run get-environments    # Download all environments (to ./postman-export/environments)
+npm run export-all          # Download both collections and environments (to ./postman-export)
+npm run export-consolidated # Export everything to a single JSON file (to ./postman-export)
 ```
 
-Or directly with Node:
+Or directly with Node, specifying a custom output directory:
 
 ```
-node get-collections.js
-node get-environments.js
-node export-all.js
-node export-consolidated.js
+node get-collections.js [output-directory]
+node get-environments.js [output-directory]
+node export-all.js [output-directory]
+node export-consolidated.js [output-directory]
 ```
+
+Example with custom output directory:
+```
+node get-collections.js ./my-custom-path/collections
+node export-consolidated.js ./exports/postman
+```
+
+### Default Output Directories
+
+If no output directory is specified, the scripts will use these defaults:
+
+- `get-collections.js`: `./postman-export/collections`
+- `get-environments.js`: `./postman-export/environments`
+- `export-all.js`: `./postman-export` (with subdirectories for collections and environments)
+- `export-consolidated.js`: `./postman-export` (with the consolidated file)
 
 ## Output
 
 The scripts will create the following directories and files:
 
-- `collections/`: Contains all your Postman collections
+### Default Directory Structure
+
+- `postman-export/collections/`: Contains all your Postman collections
   - `collections-metadata.json`: A summary of all your collections
   - Individual JSON files for each collection, named after the collection
 
-- `environments/`: Contains all your Postman environments
+- `postman-export/environments/`: Contains all your Postman environments
   - `environments-metadata.json`: A summary of all your environments
   - Individual JSON files for each environment, named after the environment
 
-- `export/`: Contains consolidated export files
+- `postman-export/`: Contains consolidated export files
   - `postman-export.json`: A single JSON file containing all collections and environments in the structure:
     ```json
     {
@@ -68,6 +102,8 @@ The scripts will create the following directories and files:
       ]
     }
     ```
+
+If you specify a custom output directory, the files will be created in that location instead.
 
 ## How to Get Your Postman API Key
 

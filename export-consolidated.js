@@ -5,17 +5,23 @@
  * 1. Set your Postman API key as an environment variable:
  *    export POSTMAN_API_KEY="your-api-key-here"
  * 2. Run the script:
- *    node export-consolidated.js
+ *    node export-consolidated.js [output-directory]
+ *    
+ *    If output-directory is not specified, ./postman-export will be used
  */
 
 const axios = require('axios');
 const fs = require('fs');
 const path = require('path');
 
+// Process command line arguments
+const args = process.argv.slice(2);
+const defaultOutputDir = path.join(__dirname, 'postman-export');
+const outputDir = args[0] ? path.resolve(args[0]) : defaultOutputDir;
+const outputFilePath = path.join(outputDir, 'postman-export.json');
+
 // Configuration
 const apiKey = process.env.POSTMAN_API_KEY;
-const outputDir = path.join(__dirname, 'export');
-const outputFilePath = path.join(outputDir, 'postman-export.json');
 
 // Consolidated data structure
 const consolidatedData = {

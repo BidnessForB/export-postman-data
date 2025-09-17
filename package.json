@@ -11,7 +11,11 @@
     "get-collections": "node get-collections.js",
     "get-environments": "node get-environments.js",
     "export-all": "node export-all.js",
-    "export-consolidated": "node export-consolidated.js"
+    "export-consolidated": "node export-consolidated.js",
+    "get-collections:custom": "node get-collections.js",
+    "get-environments:custom": "node get-environments.js",
+    "export-all:custom": "node export-all.js",
+    "export-consolidated:custom": "node export-consolidated.js"
   },
   "dependencies": {
     "axios": "^1.12.2"
