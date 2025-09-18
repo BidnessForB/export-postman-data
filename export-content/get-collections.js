@@ -5,7 +5,7 @@
  * 1. Set your Postman API key as an environment variable:
  *    export POSTMAN_API_KEY="your-api-key-here"
  * 2. Run the script:
- *    node get-collections.js [output-directory]
+ *    node export-content/get-collections.js [output-directory]
  *    
  *    If output-directory is not specified, ./postman-export/collections will be used
  */
@@ -16,7 +16,7 @@ const path = require('path');
 
 // Process command line arguments
 const args = process.argv.slice(2);
-const defaultOutputDir = path.join(__dirname, 'postman-export', 'collections');
+const defaultOutputDir = path.join(path.dirname(__dirname), 'postman-export', 'collections');
 const outputDir = args[0] ? path.resolve(args[0]) : defaultOutputDir;
 
 // Configuration

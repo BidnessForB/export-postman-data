@@ -8,11 +8,11 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "get-collections": "node get-collections.js",
+    "get-collections": "node export-content/get-collections.js",
     "get-environments": "node get-environments.js",
     "export-all": "node export-all.js",
     "export-consolidated": "node export-consolidated.js",
-    "get-collections:custom": "node get-collections.js",
+    "get-collections:custom": "node export-content/get-collections.js",
     "get-environments:custom": "node get-environments.js",
     "export-all:custom": "node export-all.js",
     "export-consolidated:custom": "node export-consolidated.js"
