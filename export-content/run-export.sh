@@ -140,15 +140,15 @@ case $choice in
     ;;
   2)
     echo -e "${GREEN}Exporting all environments...${NC}"
-    cd "$PROJECT_ROOT" && node get-environments.js "$output_dir"
+    cd "$PROJECT_ROOT" && node export-content/get-environments.js "$output_dir"
     ;;
   3)
     echo -e "${GREEN}Exporting both collections and environments...${NC}"
-    cd "$PROJECT_ROOT" && node export-all.js "$output_dir"
+    cd "$PROJECT_ROOT" && node export-content/export-all.js "$output_dir"
     ;;
   4)
     echo -e "${GREEN}Exporting everything to a single consolidated JSON file...${NC}"
-    cd "$PROJECT_ROOT" && node export-consolidated.js "$output_dir"
+    cd "$PROJECT_ROOT" && node export-content/export-consolidated.js "$output_dir"
     ;;
   5)
     echo -e "${GREEN}Exiting...${NC}"

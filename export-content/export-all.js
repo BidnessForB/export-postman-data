@@ -1,11 +1,11 @@
 /**
- * Script to retrieve all Postman collections and environments and save to a single JSON file
+ * Script to retrieve all Postman content (collections and environments)
  * 
  * Usage:
  * 1. Set your Postman API key as an environment variable:
  *    export POSTMAN_API_KEY="your-api-key-here"
  * 2. Run the script:
- *    node export-consolidated.js [output-directory]
+ *    node export-content/export-all.js [output-directory]
  *    
  *    If output-directory is not specified, ./postman-export will be used
  */
@@ -16,18 +16,13 @@ const path = require('path');
 
 // Process command line arguments
 const args = process.argv.slice(2);
-const defaultOutputDir = path.join(__dirname, 'postman-export');
-const outputDir = args[0] ? path.resolve(args[0]) : defaultOutputDir;
-const outputFilePath = path.join(outputDir, 'postman-export.json');
+const defaultBaseDir = path.join(path.dirname(__dirname), 'postman-export');
+const baseDir = args[0] ? path.resolve(args[0]) : defaultBaseDir;
+const collectionsDir = path.join(baseDir, 'collections');
+const environmentsDir = path.join(baseDir, 'environments');
 
 // Configuration
 const apiKey = process.env.POSTMAN_API_KEY;
-
-// Consolidated data structure
-const consolidatedData = {
-  collections: [],
-  environments: []
-};
 
 // Ensure the API key is provided
 if (!apiKey) {
@@ -36,10 +31,15 @@ if (!apiKey) {
   process.exit(1);
 }
 
-// Create output directory if it doesn't exist
-if (!fs.existsSync(outputDir)) {
-  fs.mkdirSync(outputDir, { recursive: true });
-  console.log(`Created output directory: ${outputDir}`);
+// Create output directories if they don't exist
+if (!fs.existsSync(collectionsDir)) {
+  fs.mkdirSync(collectionsDir, { recursive: true });
+  console.log(`Created output directory: ${collectionsDir}`);
+}
+
+if (!fs.existsSync(environmentsDir)) {
+  fs.mkdirSync(environmentsDir, { recursive: true });
+  console.log(`Created output directory: ${environmentsDir}`);
 }
 
 // Postman API base URL
@@ -59,17 +59,23 @@ async function getAllCollections() {
     });
     
     const collections = response.data.collections;
+    
     console.log(`Found ${collections.length} collections.`);
     
-    // Download each collection's details
+    // Save collections metadata
+    fs.writeFileSync(
+      path.join(collectionsDir, 'collections-metadata.json'),
+      JSON.stringify(collections, null, 2)
+    );
+    
+    console.log('Collections metadata saved to collections-metadata.json');
+    
+    // Download each collection
     for (const collection of collections) {
-      const collectionData = await getCollectionDetails(collection.uid, collection.name);
-      if (collectionData) {
-        consolidatedData.collections.push(collectionData);
-      }
+      await getCollectionDetails(collection.uid, collection.name);
     }
     
-    console.log('All collections have been successfully processed.');
+    console.log('All collections have been successfully downloaded.');
     return collections.length;
   } catch (error) {
     console.error('Error fetching collections:', error.message);
@@ -85,7 +91,6 @@ async function getAllCollections() {
  * Get details of a specific collection
  * @param {string} collectionId - The UID of the collection
  * @param {string} collectionName - The name of the collection
- * @returns {object|null} The collection data or null if there was an error
  */
 async function getCollectionDetails(collectionId, collectionName) {
   try {
@@ -97,15 +102,22 @@ async function getCollectionDetails(collectionId, collectionName) {
       },
     });
     
-    console.log(`Collection "${collectionName}" fetched successfully.`);
-    return response.data;
+    // Sanitize collection name for file system
+    const sanitizedName = collectionName.replace(/[/\\?%*:|"<>]/g, '_');
+    
+    // Save collection details to file
+    fs.writeFileSync(
+      path.join(collectionsDir, `${sanitizedName}.json`),
+      JSON.stringify(response.data, null, 2)
+    );
+    
+    console.log(`Collection "${collectionName}" saved successfully.`);
   } catch (error) {
     console.error(`Error fetching collection ${collectionName}:`, error.message);
     if (error.response) {
       console.error('Response status:', error.response.status);
       console.error('Response data:', error.response.data);
     }
-    return null;
   }
 }
 
@@ -123,17 +135,23 @@ async function getAllEnvironments() {
     });
     
     const environments = response.data.environments;
+    
     console.log(`Found ${environments.length} environments.`);
     
-    // Download each environment's details
+    // Save environments metadata
+    fs.writeFileSync(
+      path.join(environmentsDir, 'environments-metadata.json'),
+      JSON.stringify(environments, null, 2)
+    );
+    
+    console.log('Environments metadata saved to environments-metadata.json');
+    
+    // Download each environment
     for (const environment of environments) {
-      const environmentData = await getEnvironmentDetails(environment.uid, environment.name);
-      if (environmentData) {
-        consolidatedData.environments.push(environmentData);
-      }
+      await getEnvironmentDetails(environment.uid, environment.name);
     }
     
-    console.log('All environments have been successfully processed.');
+    console.log('All environments have been successfully downloaded.');
     return environments.length;
   } catch (error) {
     console.error('Error fetching environments:', error.message);
@@ -149,7 +167,6 @@ async function getAllEnvironments() {
  * Get details of a specific environment
  * @param {string} environmentId - The UID of the environment
  * @param {string} environmentName - The name of the environment
- * @returns {object|null} The environment data or null if there was an error
  */
 async function getEnvironmentDetails(environmentId, environmentName) {
   try {
@@ -161,56 +178,39 @@ async function getEnvironmentDetails(environmentId, environmentName) {
       },
     });
     
-    console.log(`Environment "${environmentName}" fetched successfully.`);
-    return response.data;
+    // Sanitize environment name for file system
+    const sanitizedName = environmentName.replace(/[/\\?%*:|"<>]/g, '_');
+    
+    // Save environment details to file
+    fs.writeFileSync(
+      path.join(environmentsDir, `${sanitizedName}.json`),
+      JSON.stringify(response.data, null, 2)
+    );
+    
+    console.log(`Environment "${environmentName}" saved successfully.`);
   } catch (error) {
     console.error(`Error fetching environment ${environmentName}:`, error.message);
     if (error.response) {
       console.error('Response status:', error.response.status);
       console.error('Response data:', error.response.data);
     }
-    return null;
-  }
-}
-
-/**
- * Save the consolidated data to a single JSON file
- */
-function saveConsolidatedData() {
-  try {
-    fs.writeFileSync(
-      outputFilePath,
-      JSON.stringify(consolidatedData, null, 2)
-    );
-    console.log(`\nConsolidated export saved to: ${outputFilePath}`);
-    
-    // Print file size information
-    const stats = fs.statSync(outputFilePath);
-    const fileSizeMB = stats.size / (1024 * 1024);
-    console.log(`File size: ${fileSizeMB.toFixed(2)} MB`);
-  } catch (error) {
-    console.error('Error saving consolidated data:', error.message);
   }
 }
 
 // Execute the main function
-async function exportConsolidated() {
-  console.log('Starting consolidated Postman export...');
+async function exportAll() {
+  console.log('Starting Postman content export...');
   
   const collectionsCount = await getAllCollections();
   const environmentsCount = await getAllEnvironments();
   
-  // Save all data to a single file
-  saveConsolidatedData();
-  
   console.log('\nExport Summary:');
   console.log(`- Collections exported: ${collectionsCount}`);
   console.log(`- Environments exported: ${environmentsCount}`);
-  console.log(`- Total items exported: ${collectionsCount + environmentsCount}`);
-  console.log('\nConsolidated export completed successfully!');
+  console.log('\nExport completed successfully!');
 }
 
-exportConsolidated().catch(error => {
+exportAll().catch(error => {
   console.error('Unhandled error:', error);
   process.exit(1);
 });

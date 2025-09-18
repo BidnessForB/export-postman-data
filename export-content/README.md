@@ -56,15 +56,15 @@ Or directly with Node, specifying a custom output directory:
 
 ```
 node export-content/get-collections.js [output-directory]
-node get-environments.js [output-directory]
-node export-all.js [output-directory]
-node export-consolidated.js [output-directory]
+node export-content/get-environments.js [output-directory]
+node export-content/export-all.js [output-directory]
+node export-content/export-consolidated.js [output-directory]
 ```
 
 Example with custom output directory:
 ```
 node export-content/get-collections.js ./my-custom-path/collections
-node export-consolidated.js ./exports/postman
+node export-content/export-consolidated.js ./exports/postman
 ```
 
 ### Default Output Directories

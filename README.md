@@ -1,6 +1,6 @@
 # Postman Content Exporter
 
-This repository has been reorganized. Please see the [export-content directory](./export-content) for the main tool that allows you to retrieve all your Postman collections and environments using the Postman API.
+This repository has been reorganized. All scripts are now in the [export-content directory](./export-content) for better organization.
 
 ## Prerequisites
 
