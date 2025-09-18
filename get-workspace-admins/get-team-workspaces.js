@@ -11,12 +11,14 @@
  * 
  * Output:
  * - team-workspaces.json: Contains all team workspaces metadata
- * - workspace-admins.json: Contains workspace IDs, names, types, and admin user IDs
+ * - workspace-admins-report.json: Contains workspace IDs, names, types, and admin user details
+ * - admin-report.html: HTML report of workspace admins rendered using the Handlebars template
  */
 
 const axios = require('axios');
 const fs = require('fs');
 const path = require('path');
+const handlebars = require('handlebars');
 let curReportItem = {};
 let adminReport = [];
 let finalReport = {};
@@ -84,6 +86,107 @@ async function getTeamWorkspaces() {
       console.error('Response data:', error.response.data);
     }
     process.exit(1);
+  }
+}
+
+/**
+ * Generate a static HTML report from the workspace admins report data
+ * @param {string} reportJsonPath - Path to the workspace admins JSON report
+ * @param {string} templatePath - Path to the Handlebars template file
+ * @param {string} outputPath - Path where the HTML report should be saved
+ */
+async function generateHtmlReport(reportJsonPath, templatePath, outputPath) {
+  try {
+    console.log('Generating HTML report...');
+    
+    // Check if report JSON exists
+    if (!fs.existsSync(reportJsonPath)) {
+      console.error(`Error: Report JSON file not found at ${reportJsonPath}`);
+      return false;
+    }
+    
+    // Check if template exists
+    if (!fs.existsSync(templatePath)) {
+      console.error(`Error: Template file not found at ${templatePath}`);
+      return false;
+    }
+    
+    // Ensure the output directory exists
+    const outputDir = path.dirname(outputPath);
+    if (!fs.existsSync(outputDir)) {
+      fs.mkdirSync(outputDir, { recursive: true });
+      console.log(`Created output directory: ${outputDir}`);
+    }
+    
+    // Read the template and report data
+    const styleTemplate = fs.readFileSync(templatePath, 'utf-8');
+    const reportData = JSON.parse(fs.readFileSync(reportJsonPath, 'utf-8'));
+    
+    // Create a complete HTML template with the styles
+    const fullTemplate = `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Postman Workspace Admins Report</title>
+    ${styleTemplate}
+</head>
+<body>
+    <h1>Postman Workspace Admins Report</h1>
+    <p>Generated: {{generated_at}}</p>
+    
+    <table class="tftable">
+        <tr>
+            <th>Workspace</th>
+            <th>Type</th>
+            <th>Visibility</th>
+            <th>Admin User</th>
+            <th>Username</th>
+            <th>Email</th>
+        </tr>
+        {{#each workspaces}}
+            {{#each admin_users}}
+                <tr>
+                    {{#if @index}}
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                    {{else}}
+                        <td>{{../workspace_name}}</td>
+                        <td>{{../workspace_type}}</td>
+                        <td>{{../workspace_visibility}}</td>
+                    {{/if}}
+                    <td>{{user_name}}</td>
+                    <td>{{user_username}}</td>
+                    <td>{{user_email}}</td>
+                </tr>
+            {{else}}
+                <tr>
+                    <td>{{workspace_name}}</td>
+                    <td>{{workspace_type}}</td>
+                    <td>{{workspace_visibility}}</td>
+                    <td colspan="3">No admin users found</td>
+                </tr>
+            {{/each}}
+        {{/each}}
+    </table>
+</body>
+</html>
+`;
+
+    // Compile and render the template
+    const template = handlebars.compile(fullTemplate);
+    const htmlOutput = template(reportData);
+    
+    // Write the HTML output to the file
+    fs.writeFileSync(outputPath, htmlOutput);
+    console.log(`HTML report generated successfully: ${outputPath}`);
+    
+    return true;
+  } catch (error) {
+    console.error('Error generating HTML report:', error.message);
+    return false;
   }
 }
 
@@ -215,6 +318,11 @@ async function main() {
     const adminsFilePath = path.join(outputDir, 'workspace-admins-report.json');
     fs.writeFileSync(adminsFilePath, JSON.stringify(finalReport, null, 2));
     console.log(`\nSaved workspace admin report to: ${adminsFilePath}`);
+    
+    // Generate HTML report
+    const templatePath = path.join(__dirname, 'report-template.hbs');
+    const htmlOutputPath = path.join(outputDir, 'admin-report.html');
+    await generateHtmlReport(adminsFilePath, templatePath, htmlOutputPath);
     
   } catch (error) {
     console.error('Error in main execution:', error);
