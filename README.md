@@ -40,6 +40,7 @@ For more detailed information, please check the [export-content README](./export
 
 You can generate a report listing all the admin users for all the workspaces your API key has access to.  
 
+<img width="2676" height="806" alt="image" src="https://github.com/user-attachments/assets/aa3a5ca4-bcbb-4fb3-91da-b37e9a720ca0" />
 
 
 Run the interactive shell script:
