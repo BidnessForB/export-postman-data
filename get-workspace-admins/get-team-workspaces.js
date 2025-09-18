@@ -119,64 +119,11 @@ async function generateHtmlReport(reportJsonPath, templatePath, outputPath) {
     }
     
     // Read the template and report data
-    const styleTemplate = fs.readFileSync(templatePath, 'utf-8');
+    const templateContent = fs.readFileSync(templatePath, 'utf-8');
     const reportData = JSON.parse(fs.readFileSync(reportJsonPath, 'utf-8'));
     
-    // Create a complete HTML template with the styles
-    const fullTemplate = `
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Postman Workspace Admins Report</title>
-    ${styleTemplate}
-</head>
-<body>
-    <h1>Postman Workspace Admins Report</h1>
-    <p>Generated: {{generated_at}}</p>
-    
-    <table class="tftable">
-        <tr>
-            <th>Workspace</th>
-            <th>Type</th>
-            <th>Visibility</th>
-            <th>Admin User</th>
-            <th>Username</th>
-            <th>Email</th>
-        </tr>
-        {{#each workspaces}}
-            {{#each admin_users}}
-                <tr>
-                    {{#if @index}}
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                    {{else}}
-                        <td>{{../workspace_name}}</td>
-                        <td>{{../workspace_type}}</td>
-                        <td>{{../workspace_visibility}}</td>
-                    {{/if}}
-                    <td>{{user_name}}</td>
-                    <td>{{user_username}}</td>
-                    <td>{{user_email}}</td>
-                </tr>
-            {{else}}
-                <tr>
-                    <td>{{workspace_name}}</td>
-                    <td>{{workspace_type}}</td>
-                    <td>{{workspace_visibility}}</td>
-                    <td colspan="3">No admin users found</td>
-                </tr>
-            {{/each}}
-        {{/each}}
-    </table>
-</body>
-</html>
-`;
-
     // Compile and render the template
-    const template = handlebars.compile(fullTemplate);
+    const template = handlebars.compile(templateContent);
     const htmlOutput = template(reportData);
     
     // Write the HTML output to the file

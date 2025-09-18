@@ -1,35 +1,105 @@
-<style type="text/css">
-    .tftable {
-        font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
-        font-size: 14px;
-        color: #333333;
-        width: 100%;
-        border-width: 1px;
-        border-color: #87ceeb;
-        border-collapse: collapse;
-    }
-    .tftable th {
-        font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
-        font-size: 18px;
-        background-color: #87ceeb;
-        border-width: 1px;
-        padding: 8px;
-        border-style: solid;
-        border-color: #87ceeb;
-        text-align: left;
-    }
-    .tftable tr {
-        background-color: #ffffff;
-    }
-    .tftable td {
-        font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
-        font-size: 14px;
-        border-width: 1px;
-        padding: 8px;
-        border-style: solid;
-        border-color: #87ceeb;
-    }
-    .tftable tr:hover {
-        background-color: #e0ffff;
-    }
-</style>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Postman Workspace Admins Report</title>
+    <style type="text/css">
+        .tftable {
+            font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+            font-size: 14px;
+            color: #333333;
+            width: 100%;
+            border-width: 1px;
+            border-color: #87ceeb;
+            border-collapse: collapse;
+        }
+        .tftable th {
+            font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+            font-size: 18px;
+            background-color: #87ceeb;
+            border-width: 1px;
+            padding: 8px;
+            border-style: solid;
+            border-color: #87ceeb;
+            text-align: left;
+        }
+        .tftable tr {
+            background-color: #ffffff;
+        }
+        .tftable td {
+            font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+            font-size: 14px;
+            border-width: 1px;
+            padding: 8px;
+            border-style: solid;
+            border-color: #87ceeb;
+        }
+        .tftable tr:hover {
+            background-color: #e0ffff;
+        }
+        body {
+            font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+            margin: 20px;
+            padding: 0;
+            color: #333333;
+        }
+        h1 {
+            color: #0077cc;
+            border-bottom: 2px solid #87ceeb;
+            padding-bottom: 10px;
+        }
+        .report-info {
+            margin-bottom: 20px;
+            font-style: italic;
+            color: #666666;
+        }
+    </style>
+</head>
+<body>
+    <h1>Postman Workspace Admins Report</h1>
+    <div class="report-info">
+        <p>Generated: {{generated_at}}</p>
+    </div>
+    
+    <table class="tftable">
+        <thead>
+            <tr>
+                <th>Workspace</th>
+                <th>Type</th>
+                <th>Visibility</th>
+                <th>Admin User</th>
+                <th>Username</th>
+                <th>Email</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{#each workspaces}}
+                {{#each admin_users}}
+                    <tr>
+                        {{#if @index}}
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        {{else}}
+                            <td>{{../workspace_name}}</td>
+                            <td>{{../workspace_type}}</td>
+                            <td>{{../workspace_visibility}}</td>
+                        {{/if}}
+                        <td>{{user_name}}</td>
+                        <td>{{user_username}}</td>
+                        <td><a href="mailto:{{user_email}}">{{user_email}}</a>  </td>
+                    </tr>
+                {{else}}
+                    <tr>
+                        <td>{{workspace_name}}</td>
+                        <td>{{workspace_type}}</td>
+                        <td>{{workspace_visibility}}</td>
+                        <td colspan="3">No admin users found</td>
+                    </tr>
+                {{/each}}
+            {{/each}}
+        </tbody>
+    </table>
+</body>
+</html>
