@@ -8,6 +8,7 @@
  *    node export-content/get-environments.js [output-directory]
  *
  *    If output-directory is not specified, ./postman-export/environments will be used
+ *    If output-directory is specified, environments will be saved to [output-directory]/environments
  */
 
 const axios = require('axios');
@@ -17,7 +18,15 @@ const path = require('path');
 // Process command line arguments
 const args = process.argv.slice(2);
 const defaultOutputDir = path.join(path.dirname(__dirname), 'postman-export', 'environments');
-const outputDir = args[0] ? path.resolve(args[0]) : defaultOutputDir;
+let outputDir;
+
+// If a custom output directory is provided, append 'environments' to it
+if (args[0]) {
+  const baseDir = path.resolve(args[0]);
+  outputDir = path.join(baseDir, 'environments');
+} else {
+  outputDir = defaultOutputDir;
+}
 
 // Configuration
 const apiKey = process.env.POSTMAN_API_KEY;
@@ -33,6 +42,8 @@ if (!apiKey) {
 if (!fs.existsSync(outputDir)) {
   fs.mkdirSync(outputDir, { recursive: true });
   console.log(`Created output directory: ${outputDir}`);
+} else {
+  console.log(`Using output directory: ${outputDir}`);
 }
 
 // Postman API base URL

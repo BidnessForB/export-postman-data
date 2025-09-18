@@ -60,9 +60,16 @@ node export-content/export-consolidated.js ./exports/postman
 If no output directory is specified, the scripts will use these defaults:
 
 - `export-content/get-collections.js`: `./postman-export/collections`
-- `get-environments.js`: `./postman-export/environments`
+- `export-content/get-environments.js`: `./postman-export/environments`
 - `export-all.js`: `./postman-export` (with subdirectories for collections and environments)
 - `export-consolidated.js`: `./postman-export` (with the consolidated file)
+
+When specifying a custom output directory:
+
+- `get-collections.js` will create a `collections` subdirectory in your specified path
+- `get-environments.js` will create an `environments` subdirectory in your specified path
+- `export-all.js` will create both subdirectories in your specified path
+- `export-consolidated.js` will create a single JSON file in your specified path
 
 ## Output
 

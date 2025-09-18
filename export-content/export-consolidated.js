@@ -8,6 +8,7 @@
  *    node export-content/export-consolidated.js [output-directory]
  *    
  *    If output-directory is not specified, ./postman-export will be used
+ *    If output-directory is specified, a consolidated file will be created at [output-directory]/postman-export.json
  */
 
 const axios = require('axios');
@@ -40,7 +41,10 @@ if (!apiKey) {
 if (!fs.existsSync(outputDir)) {
   fs.mkdirSync(outputDir, { recursive: true });
   console.log(`Created output directory: ${outputDir}`);
+} else {
+  console.log(`Using output directory: ${outputDir}`);
 }
+console.log(`Consolidated output will be saved to: ${outputFilePath}`);
 
 // Postman API base URL
 const postmanApiUrl = 'https://api.getpostman.com';

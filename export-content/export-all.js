@@ -8,6 +8,7 @@
  *    node export-content/export-all.js [output-directory]
  *    
  *    If output-directory is not specified, ./postman-export will be used
+ *    If output-directory is specified, collections and environments will be created as subdirectories
  */
 
 const axios = require('axios');
@@ -34,12 +35,16 @@ if (!apiKey) {
 // Create output directories if they don't exist
 if (!fs.existsSync(collectionsDir)) {
   fs.mkdirSync(collectionsDir, { recursive: true });
-  console.log(`Created output directory: ${collectionsDir}`);
+  console.log(`Created collections directory: ${collectionsDir}`);
+} else {
+  console.log(`Using collections directory: ${collectionsDir}`);
 }
 
 if (!fs.existsSync(environmentsDir)) {
   fs.mkdirSync(environmentsDir, { recursive: true });
-  console.log(`Created output directory: ${environmentsDir}`);
+  console.log(`Created environments directory: ${environmentsDir}`);
+} else {
+  console.log(`Using environments directory: ${environmentsDir}`);
 }
 
 // Postman API base URL
