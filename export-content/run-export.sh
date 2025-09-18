@@ -65,13 +65,14 @@ check_api_key() {
 show_menu() {
   echo ""
   echo -e "${BLUE}Choose an export option:${NC}"
-  echo "1) Export all collections"
-  echo "2) Export all environments"
-  echo "3) Export both collections and environments"
-  echo "4) Export everything to a single consolidated JSON file"
-  echo "5) Exit"
+  echo "1) Export all collections (individual files)"
+  echo "2) Export all collections (consolidated file)"
+  echo "3) Export all environments"
+  echo "4) Export both collections and environments"
+  echo "5) Export everything to a single consolidated JSON file"
+  echo "6) Exit"
   echo ""
-  echo -n "Enter your choice (1-5): "
+  echo -n "Enter your choice (1-6): "
 }
 
 # Function to get output directory
@@ -95,6 +96,21 @@ get_output_dir() {
   else
     output_dir="$PROJECT_ROOT/postman-export"
     echo -e "Using default output directory: ${YELLOW}$output_dir${NC}"
+  fi
+}
+
+# Function to ask about consolidated collections
+ask_consolidated() {
+  echo ""
+  echo -e "${BLUE}Would you like to export collections as a consolidated file? (y/n) ${NC}"
+  read -r use_consolidated
+  
+  if [[ "$use_consolidated" == "y" || "$use_consolidated" == "Y" ]]; then
+    consolidated_flag="--consolidated"
+    echo -e "Collections will be exported as a consolidated file."
+  else
+    consolidated_flag=""
+    echo -e "Collections will be exported as individual files."
   fi
 }
 
@@ -128,29 +144,34 @@ show_menu
 read -r choice
 
 # Get output directory if needed
-if [[ "$choice" -ge 1 && "$choice" -le 4 ]]; then
+if [[ "$choice" -ge 1 && "$choice" -le 5 ]]; then
   get_output_dir
 fi
 
 # Process the user's choice
 case $choice in
   1)
-    echo -e "${GREEN}Exporting all collections...${NC}"
+    echo -e "${GREEN}Exporting all collections as individual files...${NC}"
     cd "$PROJECT_ROOT" && node export-content/get-collections.js "$output_dir"
     ;;
   2)
+    echo -e "${GREEN}Exporting all collections as a consolidated file...${NC}"
+    cd "$PROJECT_ROOT" && node export-content/get-collections.js --consolidated "$output_dir"
+    ;;
+  3)
     echo -e "${GREEN}Exporting all environments...${NC}"
     cd "$PROJECT_ROOT" && node export-content/get-environments.js "$output_dir"
     ;;
-  3)
-    echo -e "${GREEN}Exporting both collections and environments...${NC}"
-    cd "$PROJECT_ROOT" && node export-content/export-all.js "$output_dir"
-    ;;
   4)
+    echo -e "${GREEN}Exporting both collections and environments...${NC}"
+    ask_consolidated
+    cd "$PROJECT_ROOT" && node export-content/export-all.js $consolidated_flag "$output_dir"
+    ;;
+  5)
     echo -e "${GREEN}Exporting everything to a single consolidated JSON file...${NC}"
     cd "$PROJECT_ROOT" && node export-content/export-consolidated.js "$output_dir"
     ;;
-  5)
+  6)
     echo -e "${GREEN}Exiting...${NC}"
     exit 0
     ;;

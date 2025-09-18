@@ -43,15 +43,22 @@ This script will:
 You can also just run with Node, specifying a custom output directory:
 
 ```
-node export-content/get-collections.js [output-directory]
+node export-content/get-collections.js [output-directory] [--consolidated]
 node export-content/get-environments.js [output-directory]
-node export-content/export-all.js [output-directory]
+node export-content/export-all.js [output-directory] [--consolidated]
 node export-content/export-consolidated.js [output-directory]
 ```
 
+Options:
+- `--consolidated`: Export collections as a single consolidated file instead of individual files
+  - For `get-collections.js`: Saves all collections to a single JSON file named `all-collections.json`
+  - For `export-all.js`: Saves all collections to a single file while still exporting environments as individual files
+
 Example with custom output directory:
 ```
-node export-content/get-collections.js ./my-custom-path/collections
+node export-content/get-collections.js ./my-custom-path
+node export-content/get-collections.js ./my-custom-path --consolidated
+node export-content/export-all.js ./my-custom-path --consolidated
 node export-content/export-consolidated.js ./exports/postman
 ```
 
@@ -79,7 +86,8 @@ The scripts will create the following directories and files:
 
 - `postman-export/collections/`: Contains all your Postman collections
   - `collections-metadata.json`: A summary of all your collections
-  - Individual JSON files for each collection, named after the collection
+  - Individual JSON files for each collection, named after the collection (in default mode)
+  - `consolidated-collections.json`: A single file containing all collections (when using --consolidated flag)
 
 - `postman-export/environments/`: Contains all your Postman environments
   - `environments-metadata.json`: A summary of all your environments
