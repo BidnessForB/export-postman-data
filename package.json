@@ -17,7 +17,8 @@
     "get-collections:consolidated:custom": "node export-content/get-collections.js --consolidated",
     "get-environments:custom": "node export-content/get-environments.js",
     "export-all:custom": "node export-content/export-all.js",
-    "export-consolidated:custom": "node export-content/export-consolidated.js"
+    "export-consolidated:custom": "node export-content/export-consolidated.js",
+    "get-team-workspaces": "node get-workspace-admins/get-team-workspaces.js"
   },
   "dependencies": {
     "axios": "^1.12.2"
