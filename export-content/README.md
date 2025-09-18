@@ -14,15 +14,12 @@ This tool allows you to retrieve all your Postman collections and environments u
    npm install
    ```
 
-2. Set your Postman API key as an environment variable:
+2. OPTIONAL: Set your Postman API key as an environment variable:
    ```
    export POSTMAN_API_KEY="your-api-key-here"
    ```
 
-   Or use the setup script:
-   ```
-   ./setup.sh
-   ```
+   If no POSTMAN_API_KEY environment variable is defined, the export script will give you an opportunity to enter it.  
 
 ## Usage
 
@@ -41,18 +38,9 @@ This script will:
 4. Allow you to specify a custom output directory
 5. Run the appropriate export script
 
-### Using npm Scripts
+### Using Node directly
 
-Run the scripts to download Postman content:
-
-```
-npm run get-collections     # Download all collections (to ./postman-export/collections)
-npm run get-environments    # Download all environments (to ./postman-export/environments)
-npm run export-all          # Download both collections and environments (to ./postman-export)
-npm run export-consolidated # Export everything to a single JSON file (to ./postman-export)
-```
-
-Or directly with Node, specifying a custom output directory:
+You can also just run with Node, specifying a custom output directory:
 
 ```
 node export-content/get-collections.js [output-directory]
