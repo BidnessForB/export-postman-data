@@ -66,13 +66,6 @@ async function getAllEnvironments() {
     
     console.log(`Found ${environments.length} environments.`);
     
-    // Save environments metadata
-    fs.writeFileSync(
-      path.join(outputDir, 'environments-metadata.json'),
-      JSON.stringify(environments, null, 2)
-    );
-    
-    console.log('Environments metadata saved to environments-metadata.json');
     
     // Download each environment
     for (const environment of environments) {
@@ -106,7 +99,8 @@ async function getEnvironmentDetails(environmentId, environmentName) {
     });
     
     // Sanitize environment name for file system
-    const sanitizedName = environmentName.replace(/[/\\?%*:|"<>]/g, '_');
+    const sanitizedName = environmentName.replace(/[/\\?%*:|"<>\s]/g, '_');
+
     
     // Save environment details to file
     fs.writeFileSync(
