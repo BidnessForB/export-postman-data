@@ -1,17 +1,19 @@
 # Postman Content Exporter
 
-This repository has been reorganized. All scripts are now in the [export-content directory](./export-content) for better organization.
+This repository contains tools for exporting Postman collections, environments, and workspace information via the Postman API.
+
+## Features
+
+- Export Postman collections and environments
+- Generate workspace admin reports
+- Interactive shell scripts for easy usage
 
 ## Prerequisites
 
 - Node.js (v14 or later recommended)
-- A Postman API key with read access to your collections and environments
+- A Postman API key with read access to your collections, environments, and workspaces
 
 ## Setup
-
-Please see the detailed setup instructions in the [export-content README](./export-content/README.md).
-
-## Quick Start
 
 1. Install dependencies:
    ```
@@ -23,9 +25,27 @@ Please see the detailed setup instructions in the [export-content README](./expo
    export POSTMAN_API_KEY="your-api-key-here"
    ```
 
-3. Run the interactive shell script:
-   ```
-   ./export-content/run-export.sh
-   ```
+## Quick Start
+
+### Exporting Collections and Environments
+
+Run the interactive shell script:
+```
+./export-content/run-export.sh
+```
 
 For more detailed information, please check the [export-content README](./export-content/README.md).
+
+### Generating Workspace Admin Reports
+
+Run the interactive shell script:
+```
+./get-workspace-admins/run-admin-report.sh
+```
+
+Or use npm:
+```
+npm run admin-report
+```
+
+For more detailed information, please check the [get-workspace-admins README](./get-workspace-admins/README.md).
