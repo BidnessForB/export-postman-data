@@ -22,7 +22,7 @@
     "admin-report": "bash get-workspace-admins/run-admin-report.sh"
   },
   "dependencies": {
-    "axios": "^1.12.2",
+    "axios": "^1.15.0",
     "handlebars": "^4.7.8"
   }
 }
